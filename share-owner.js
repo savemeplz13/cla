@@ -16,7 +16,7 @@
     }));
   }
   async function signature(s){const a=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(a),n=>n.toString(16).padStart(2,'0')).join('')}
-  const shareURL=s=>new URL('./share.html#'+s.readToken,location.href).href;
+  const shareURL=s=>new URL('./share#'+s.readToken,location.href).href;
   async function api(action,data){
     const r=await fetch('./api/share/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
     const j=await r.json().catch(()=>({}));
