@@ -7,7 +7,8 @@
 - [x] 建置、手勢事件／HTML 欄位順序單元測試、Service Worker 離線路由測試、SQLite 模擬分享 API 測試通過。
 - [ ] 行動瀏覽器回歸測試已納入 `tests/browser-test.py`，本次環境缺少 Chromium 執行檔，待可用瀏覽器執行。
 - [x] 建置新版本 `251927009342c66817e0`，保留原資料結構與 PWA 安全更新機制。
-- [ ] 正式 Pages 部署狀態以 GitHub main 對應的 Cloudflare 部署紀錄為準；iOS Safari／安裝版實機驗收待完成。
+- [x] Cloudflare Pages 正式部署成功（功能提交 `eeea7a9`）；已在正式 Chrome 網頁驗證欄位順序、viewport、CSS 選字／手勢設定及三天日期拖曳建立選單。未儲存測試工作。
+- [ ] iOS Safari／安裝至主畫面 PWA 的雙指、雙擊及長按實機驗收。
 
 ## 下一階段 P1：行事曆匯出與訂閱（待開發）
 
