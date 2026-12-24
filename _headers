@@ -1,0 +1,26 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/share
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
+/share.html
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
+/sw.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+/pwa.js
+  Cache-Control: no-cache
+/share-owner.js
+  Cache-Control: no-cache
+/share-view.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-store
