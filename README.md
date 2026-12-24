@@ -22,7 +22,7 @@
 
 建置腳本對所有部署檔案計算內容雜湊，寫入 Service Worker 的 cache 名稱。每次新部署會自動產生版本，而不須手動修改版本號。程式在啟動、回前景、恢復連線及前景定時檢查 SW，完成下載後會安全啟動新版本。若仍開著編輯對話框或正在拖曳選取，會等待編輯完成才重新載入。新版本刪除舊 CLA shell cache；不清除 localStorage。離線保持舊版可用。舊版尚未有 Service Worker 的已安裝 PWA，需先在線上重新整理或重新開啟取得本版本，不保證作業系統在背景即刻刷新。
 
-雙擊縮放用 touch-action: manipulation 抑制，同時保留雙指縮放及瀏覽器輔助功能；月曆原有拖曳手勢保持 touch-action: none。
+主頁及唯讀共享頁使用 viewport、touch-action: pan-x pan-y 及手勢事件抑制頁面雙指／雙擊縮放，並停用一般文字選取及原生拖曳。月曆原有日期拖曳保持 touch-action: none；表單文字編輯及分享連結的備援複製保留。瀏覽器或系統強制輔助縮放不受網頁完整控制；需在 iPhone Safari 與主畫面安裝版實機驗收。
 
 ## 帳號／站點搬遷
 
@@ -33,6 +33,8 @@
 ## 驗證
 
 - `python3 scripts/build.py`
+- `node tests/interaction-test.mjs`（欄位順序、手勢事件及建置整合）
+- `node tests/sw-test.mjs`（離線快取與更新）
 - Node.js 22+ 本機 SQLite 模擬：`node tests/local-server.mjs`（獨立開啟）
 - 安裝 Python Playwright 和 Chromium 後：`python tests/browser-test.py`
 - 部署後仍需 iPhone Safari / 安裝至主畫面的 PWA 實機驗證。

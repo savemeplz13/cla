@@ -7,7 +7,7 @@ const mkCache=()=>({async addAll(reqs){for(const r of reqs)memory.set(r.url,new 
 const ctx={URL,Request,Response,caches:{async open(){return mkCache()},async keys(){return ['cla-shell-old','another-app']},async delete(k){assert.equal(k,'cla-shell-old')}},self:{registration:{scope},location:{origin:'https://example.test'},clients:{async claim(){claimed=true}},skipWaiting(){skipped=true},addEventListener(k,fn){handlers[k]=fn}},fetch:async()=>new Response('network')};
 vm.runInNewContext(readFileSync('dist/sw.js','utf8'),ctx);
 async function wait(k){let p;handlers[k]({waitUntil(x){p=x}});if(p)await p}
-await wait('install');assert(memory.has(scope));assert(memory.has(scope+'share'));
+await wait('install');assert(memory.has(scope));assert(memory.has(scope+'share'));assert(memory.has(scope+'interaction.js'));
 handlers.message({data:{type:'CLA_ACTIVATE'}});assert(skipped);await wait('activate');assert(claimed);
 const capture=(url,method,mode)=>{let p;handlers.fetch({request:{url,method,mode},respondWith(x){p=x}});return p};
 assert.match(await (await capture(scope,'GET','navigate')).text(),/cached.*test\/$/);

@@ -1,7 +1,7 @@
 // Build replaces this revision with a content hash; no manual cache bumps.
 const CACHE = 'cla-shell-__CLA_VERSION__';
 const scope = self.registration.scope;
-const shell = ['./','./share','./share-owner.js','./share-view.js','./pwa.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./version.json'].map(p=>new URL(p,scope).href);
+const shell = ['./','./share','./share-owner.js','./share-view.js','./interaction.js','./pwa.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./version.json'].map(p=>new URL(p,scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await c.addAll(shell.map(p=>new Request(p,{cache:'reload'})));

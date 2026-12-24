@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib, json, shutil
 root=Path(__file__).resolve().parent.parent
 out=root/'dist'
-files=['index.html','share.html','share-owner.js','share-view.js','pwa.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','sw.js','_worker.js','_headers','_routes.json']
+files=['index.html','share.html','share-owner.js','share-view.js','interaction.js','pwa.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','sw.js','_worker.js','_headers','_routes.json']
 h=hashlib.sha256()
 for name in files:
     h.update(name.encode());h.update((root/name).read_bytes())
