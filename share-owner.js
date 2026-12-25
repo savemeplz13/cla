@@ -8,11 +8,27 @@
   function load(){try{let s=JSON.parse(localStorage.getItem(storageKey));return valid(s?.readToken)&&valid(s?.writeToken)?s:null}catch{return null}}
   function save(s){if(s)localStorage.setItem(storageKey,JSON.stringify(s));else localStorage.removeItem(storageKey)}
   // Only these explicitly selected fields leave the local device.
+  const prefKey='fw_share_fields_v1';
+  function prefs(){
+    try{
+      const raw=localStorage.getItem(prefKey);
+      if(raw===null)return {title:true,time:true};
+      const p=JSON.parse(raw);
+      return {title:p.title===true,time:p.time===true};
+    }catch{return {title:false,time:false}}
+  }
+  for(const id of ['showTitle','showTime'])$(id).onchange=()=>{
+    try{
+      localStorage.setItem(prefKey,JSON.stringify({title:$('showTitle').checked,time:$('showTime').checked}));
+      if(load())sync();else render();
+    }catch{error='設定無法儲存';render()}
+  };
   function payload(){
+    const fields=prefs();
     let ts=JSON.parse(localStorage.getItem(taskKey)||'[]');
     if(!Array.isArray(ts))throw new Error('invalid_local_data');
-    return ts.map(t=>({title:String(t.title||''),startDate:t.startDate,endDate:t.endDate,clockIn:t.clockIn||'',clockOut:t.clockOut||'',
-      overrides:Object.entries(t.overrides||{}).filter(([d,o])=>d>=t.startDate&&d<=t.endDate&&o&&(Object.hasOwn(o,'clockIn')||Object.hasOwn(o,'clockOut'))).map(([d,o])=>({date:d,clockIn:o.clockIn??t.clockIn??'',clockOut:o.clockOut??t.clockOut??''}))
+    return ts.map(t=>({title:fields.title?String(t.title||'工作'):'工作',startDate:t.startDate,endDate:t.endDate,clockIn:fields.time?t.clockIn||'':'',clockOut:fields.time?t.clockOut||'':'',
+      overrides:!fields.time?[]:Object.entries(t.overrides||{}).filter(([d,o])=>d>=t.startDate&&d<=t.endDate&&o&&(Object.hasOwn(o,'clockIn')||Object.hasOwn(o,'clockOut'))).map(([d,o])=>({date:d,clockIn:o.clockIn??t.clockIn??'',clockOut:o.clockOut??t.clockOut??''}))
     }));
   }
   async function signature(s){const a=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(a),n=>n.toString(16).padStart(2,'0')).join('')}
@@ -32,24 +48,30 @@
   }
   function render(){
     const s=load(), active=!!s?.created;
+    const fields=prefs();
+    $('showTitle').checked=fields.title;$('showTime').checked=fields.time;
+    $('showTitle').disabled=busy;$('showTime').disabled=busy;
+    $('accessState').textContent=s?(error?'同步未完成，舊內容可能仍可查看':active?'已授權 1 條唯讀連結，可隨時撤銷':'等待建立分享'):'尚未授權分享';
     $('shareLinkBox').hidden=!active;$('shareStart').hidden=!!s;
     $('shareRetry').hidden=!s;$('shareRevoke').hidden=!s;
     $('shareRetry').disabled=busy;$('shareRevoke').disabled=busy;$('shareStart').disabled=busy;
     $('shareNative').hidden=!navigator.share;
-    if(active)$('shareUrl').value=shareURL(s);
-    status.textContent=busy?'正在同步…':error||(!s?'尚未開啟分享':active?(s.updatedAt?'分享已啟用 · '+new Date(s.updatedAt).toLocaleString('zh-TW'):'分享已啟用'):'等待建立分享');
+    $('shareUrl').value=active?shareURL(s):'';
+    status.textContent=busy?'正在同步…':error||(s?.pending?'同步尚未完成，舊內容可能仍公開。':'')||(!s?'尚未開啟分享':active?(s.updatedAt?'分享已啟用 · '+new Date(s.updatedAt).toLocaleString('zh-TW'):'分享已啟用'):'等待建立分享');
   }
   async function syncCore(force=false){
     let s=load();
     if(!s)return;
-    if(!navigator.onLine){error='目前離線，重新連線後會重試。';return}
+    if(!navigator.onLine){error='離線中，舊內容可能仍公開。連線後會重試。';return}
     const events=payload(),sig=await signature(JSON.stringify(events));
     // No D1 write when a salary-only edit leaves public fields unchanged.
-    if(s.created&&s.published===sig&&!force){error='';return}
+    if(s.created&&s.published===sig&&!force&&!s.pending){error='';return}
     try {
+      if(load()?.readToken!==s.readToken)return;
+      save({...s,pending:true});
       const j=await api(s.created?'update':'create',{readToken:s.readToken,writeToken:s.writeToken,events});
       const fresh=load();
-      if(fresh?.readToken===s.readToken)save({...fresh,created:true,published:sig,updatedAt:j.updatedAt});
+      if(fresh?.readToken===s.readToken)save({...fresh,created:true,pending:false,published:sig,updatedAt:j.updatedAt});
       error='';
     } catch(e){error=report(e)}
   }
@@ -69,7 +91,8 @@
   $('shareClose').onclick=()=>dialog.close();
   $('shareStart').onclick=async()=>{
     if(load()||busy)return;
-    if(!confirm('確認公開整份行事曆的工作名稱、日期及上下班時間？持有連結的人都能查看。'))return;
+    const fields=prefs();
+    if(!confirm('確認公開所有工作日期'+(fields.title?'、名稱':'')+(fields.time?'、上下班時間':'')+'？持有連結的人都能查看。'))return;
     try{save({readToken:token(),writeToken:token(),created:false});error='';await sync(true)}catch(e){error='無法建立分享，請確認本機儲存可用。';render()}
   };
   $('shareRetry').onclick=()=>sync(true);
@@ -87,7 +110,7 @@
   $('shareNative').onclick=async()=>{const s=load();if(s?.created&&navigator.share)try{await navigator.share({title:'工作行事曆',url:shareURL(s)})}catch{}};
   $('sharePreview').onclick=()=>{let s=load();if(s?.created)window.open(shareURL(s),'_blank','noopener,noreferrer')};
   addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-  addEventListener('storage',e=>{if(e.key===taskKey)schedule();if(e.key===storageKey)render()});
+  addEventListener('storage',e=>{if(e.key===prefKey){render();schedule()}if(e.key===taskKey)schedule();if(e.key===storageKey)render()});
   setInterval(()=>{if(!document.hidden&&Date.now()-lastCheck>25000)sync()},30000);
   if(load())sync();render();
 })();

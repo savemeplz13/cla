@@ -1,0 +1,42 @@
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {sanitizeEvents} from '../_worker.js';
+const html=readFileSync('index.html','utf8'),src=html.split('<script>')[1].split('</script>')[0];
+const nodes={},get=id=>nodes[id]??={value:'',dataset:{},setAttribute(){},classList:{toggle(){}},querySelectorAll(){return []},replaceChildren(){},addEventListener(){},append(){},close(){this.open=false},showModal(){this.open=true},reset(){}};
+let data=new Map(),last;
+const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+const form=get('form');
+form.elements=Object.fromEntries([...html.split('id="form"')[1].matchAll(/name="(\w+)"/g)].map(([,k])=>[k,get(k==='payer'?'bankSelect':k)]));
+const env={document:{getElementById:get,addEventListener(){},createElement(){return get('new')}},localStorage,crypto,Option:class{},window:{},addEventListener(){},navigator:{onLine:true},confirm:()=>true,TextEncoder,URL,location:{href:'https://test.invalid/'},AbortSignal,setInterval(){},setTimeout(){},clearTimeout(){},FormData:class extends Map{constructor(){super(Object.entries(form.elements).filter(([k,v])=>!v.disabled&&!['done','paid'].includes(k)).map(([k,v])=>[k,v.value]))}},
+fetch:async(url,opts)=>{last=JSON.parse(opts.body);return {ok:true,json:async()=>({ok:true})}}};
+vm.createContext(env);
+vm.runInContext(src+';render=renderReview=celebrate=()=>{}',env);
+assert.deepEqual([...html.split('id="form"')[1].split('</form>')[0].matchAll(/name="(\w+)"[^>]*required/g)].map(x=>x[1]),['title','startDate','endDate']);
+assert.match(html,/id="quickSave"[^>]+type="submit"/);
+const submit={preventDefault(){}};
+get('bank0').value='甲';get('bank1').value='乙';get('banksForm').onsubmit(submit);
+env.openTask('2026-12-30','2026-12-31');
+assert.equal(form.elements.payer.value,'甲');
+form.elements.title.value='建材展';form.elements.amount.value='5000';form.elements.venue.value='南港';
+form.onsubmit(submit);
+const [t]=JSON.parse(data.get('fw_calendar_v1'));
+assert.equal(t.clockIn,'');assert.equal(t.clockOut,'');assert.equal(t.venue,'南港');
+assert.equal(env.entries(t).reduce((a,r)=>a+r.amount,0),10000);
+assert.equal(env.entries(t)[0].workHours,0);
+t.clockIn='23:00';t.clockOut='03:00';t.overrides[t.startDate]={clockIn:'',clockOut:'12:00'};
+assert.equal(env.entries(t)[0].workHours,0);assert.equal(env.entries(t)[1].workHours,4);
+data.set('fw_calendar_v1',JSON.stringify([t]));
+vm.runInContext(readFileSync('share-owner.js','utf8'),env);
+await get('shareStart').onclick();
+assert.equal(last.events[0].overrides.length,1);
+for(const title of [true,false])for(const time of [true,false]){
+ get('showTitle').checked=title;get('showTime').checked=time;get('showTime').onchange();
+ while(get('showTime').disabled)await new Promise(resolve=>setImmediate(resolve));
+ const [event]=sanitizeEvents(last.events);
+ assert.equal(event.title,title?t.title:'工作');assert.equal(event.clockIn,time?t.clockIn:'');
+ assert.equal(event.overrides.length,time?1:0);
+ for(const k of ['venue','bank','amount','notes'])assert(!Object.hasOwn(last.events[0],k));
+}
+await get('shareRevoke').onclick();assert(!data.has('fw_share_v1'));
+console.log('Settings, blank shifts, daily pay, partial override, overnight, public fields and revoke PASS');
