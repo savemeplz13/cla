@@ -44,3 +44,8 @@
 - Node.js 22+ 本機 SQLite 模擬：`node tests/local-server.mjs`（獨立開啟）
 - 安裝 Python Playwright 和 Chromium 後：`python tests/browser-test.py`
 - 部署後仍需 iPhone Safari / 安裝至主畫面的 PWA 實機驗證。
+
+
+## 互動貓咪
+
+建立工作時顯示坐姿白貓，點一下可摸貓。收工、收款和達標時有不同反應。狀態測試執行 `node tests/cat-test.mjs`。
