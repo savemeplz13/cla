@@ -46,6 +46,6 @@
 - 部署後仍需 iPhone Safari / 安裝至主畫面的 PWA 實機驗證。
 
 
-## 互動貓咪
+## 工作提示
 
-建立工作時顯示坐姿白貓，點一下可摸貓。收工、收款和達標時有不同反應。狀態測試執行 `node tests/cat-test.mjs`。
+新增成功顯示「工作已建立」。執行 `node tests/status-test.mjs` 測試純文字提示。
