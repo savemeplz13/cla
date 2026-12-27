@@ -21,7 +21,7 @@ html,body,button,input,select,textarea,a{touch-action:pan-x pan-y}
 .update-banner{position:fixed;z-index:21;bottom:calc(72px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:460px;margin:auto;background:#28241e;color:var(--ink);border:1px solid var(--gold);padding:12px;box-shadow:0 6px 24px #0008;display:flex;align-items:center;justify-content:space-between;gap:8px}
 @media(max-width:360px){.header-actions button{padding-inline:7px}.brand{font-size:12px}}
 [data-tone="gold"]{--accent:#B5A078;--tint:#302B22;--label:#E5D4B2}
-[data-tone="blue"]{--accent:#264BDB;--tint:#192347;--label:#B9C9FF}
+[data-tone="blue"]{--accent:#A2CFFE;--tint:#1D3042;--label:#A2CFFE}
 [data-tone="purple"]{--accent:#A381DB;--tint:#30263F;--label:#DEC8FF}
 [data-tone="pink"]{--accent:#E28DAF;--tint:#402532;--label:#FFC7DE}
 .event[data-tone]{background:var(--tint);color:var(--label);border-left:3px solid var(--accent)}
@@ -35,7 +35,7 @@ html,body,button,input,select,textarea,a{touch-action:pan-x pan-y}
 #tonePicker .swatch{display:grid;place-items:center;padding:0;width:42px;height:44px;border:none}
 .swatch::before{content:"";width:23px;height:23px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:15px;font-weight:700;color:#141414}
 .swatch[aria-pressed=true]::before{content:"✓";outline:1px solid var(--label);outline-offset:3px}
-.swatch[data-tone=blue]::before{color:white}
+
 #customTag{margin-left:auto;padding:5px 9px;font-size:12px}
 .upgradeLabel{display:flex;gap:8px;align-items:center;margin:3px 0 8px}
 .upgradeLabel span{color:var(--gold);border:1px solid #544933;padding:1px 6px;border-radius:4px;font-size:11px}
@@ -99,7 +99,7 @@ input::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}
 <select id="tagList" aria-label="選擇分類標籤"></select>
 <input id="tagName" name="tagName" maxlength="20" placeholder="輸入分類名稱" aria-label="自訂標籤名稱" hidden>
 <input type="hidden" name="tagColor" id="tagColor">
-<div id="tonePicker" role="group" aria-label="標籤顏色"><button type="button" class="swatch" id="tone-gold" data-tone="gold" title="香檳金" aria-label="香檳金" aria-pressed="false"></button><button type="button" class="swatch" id="tone-blue" data-tone="blue" title="克萊茵藍" aria-label="克萊茵藍" aria-pressed="false"></button><button type="button" class="swatch" id="tone-purple" data-tone="purple" title="薰衣草紫" aria-label="薰衣草紫" aria-pressed="false"></button><button type="button" class="swatch" id="tone-pink" data-tone="pink" title="玫瑰粉" aria-label="玫瑰粉" aria-pressed="false"></button><button type="button" id="customTag">＋ 自訂標籤</button></div>
+<div id="tonePicker" role="group" aria-label="標籤顏色"><button type="button" class="swatch" id="tone-gold" data-tone="gold" title="香檳金" aria-label="香檳金" aria-pressed="false"></button><button type="button" class="swatch" id="tone-blue" data-tone="blue" title="嬰兒藍" aria-label="嬰兒藍" aria-pressed="false"></button><button type="button" class="swatch" id="tone-purple" data-tone="purple" title="薰衣草紫" aria-label="薰衣草紫" aria-pressed="false"></button><button type="button" class="swatch" id="tone-pink" data-tone="pink" title="玫瑰粉" aria-label="玫瑰粉" aria-pressed="false"></button><button type="button" id="customTag">＋ 自訂標籤</button></div>
 <div class="upgradeLabel">更多顏色<span>付費版・尚未開放</span></div></fieldset><details id="bankOptions"><summary>收款銀行</summary><label aria-label="收款銀行"><select name="payer" id="bankSelect" style="display:block;width:100%"></select><button type="button" id="addBank" style="margin-top:6px">管理收款銀行</button><datalist id="payerList"></datalist></label></details><label>備註<textarea name="notes" rows="2"></textarea></label><div style="display:flex;gap:20px"><label><input style="display:inline;width:auto;min-height:0" type="checkbox" name="done"> 已完成</label><label><input style="display:inline;width:auto;min-height:0" type="checkbox" name="paid"> 已收款</label></div><div class="actions"><button type="button" id="restore" hidden>恢復預設</button><button type="button" id="del" class="danger">刪除</button><button type="button" id="cancel">取消</button><button class="primary">確認工作</button></div></form></dialog><script>
 const $=id=>document.getElementById(id), key='fw_calendar_v1', date=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, now=()=>date(new Date()), parse=s=>new Date(s+'T00:00:00'), money=n=>'$'+Number(n).toLocaleString('zh-TW');let tasks=[];try{tasks=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(tasks))tasks=[]}catch{}let view=new Date(), anchor=null, end=null, dragging=false, edit=null;const grid=$('grid'), form=$('form'), modal=$('modal');function readLocal(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}let banks=readLocal('fw_banks',[]),goals=readLocal('fw_goals',{});
 if(!Array.isArray(banks))banks=[];
